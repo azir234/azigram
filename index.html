@@ -1,0 +1,2607 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AziGram - Plateforme Sociale Professionnelle</title>
+    <script crs="js/main.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+    <img src="image/logo.png" />
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #25D366;
+            --secondary-color: #075E54;
+            --accent-color: #128C7E;
+            --bg-color: #0A0A0A;
+            --surface-color: #1C1C1E;
+            --card-color: #2C2C2E;
+            --text-primary: #FFFFFF;
+            --text-secondary: #8E8E93;
+            --border-color: #3A3A3C;
+            --message-sent: #005C4B;
+            --message-received: #262D31;
+            --error-color: #FF3B30;
+            --success-color: #34C759;
+            --warning-color: #FF9500;
+            --mvola-color: #FF6B00;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .screen {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* === LOGIN & VERIFICATION === */
+        .auth-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+            background: linear-gradient(135deg, #0A0A0A 0%, #1a1a2e 50%, #16213e 100%);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .auth-header i {
+            font-size: 4rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .auth-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary-color), #00d9ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .auth-form {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            background: var(--surface-color);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: var(--card-color);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
+        }
+
+        .verification-code {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+
+        .verification-code input {
+            width: 50px;
+            height: 60px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: var(--surface-color);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+        }
+
+        .verification-code input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 1.5rem 0;
+            color: var(--text-secondary);
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        .divider span {
+            padding: 0 1rem;
+            font-size: 0.875rem;
+        }
+
+        .btn-google {
+            width: 100%;
+            padding: 1rem;
+            background: white;
+            border: none;
+            border-radius: 12px;
+            color: #1C1C1E;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-google:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+        }
+
+        /* === APP HEADER === */
+        .app-header {
+            background: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+        }
+
+        .header-icons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn:hover {
+            background: var(--card-color);
+        }
+
+        /* === TABS === */
+        .tabs {
+            display: flex;
+            padding: 0 1rem;
+            gap: 0.5rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            font-weight: 500;
+            min-width: fit-content;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        /* === DROPDOWN MENU === */
+        .dropdown-menu {
+            position: absolute;
+            top: 4rem;
+            right: 1rem;
+            background: var(--card-color);
+            border-radius: 12px;
+            padding: 0.5rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            display: none;
+            min-width: 200px;
+            z-index: 1000;
+        }
+
+        .dropdown-menu.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dropdown-menu a {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.875rem 1rem;
+            color: var(--text-primary);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .dropdown-menu a:hover {
+            background: var(--surface-color);
+        }
+
+        /* === CONTENT AREA === */
+        .content-area {
+            min-height: calc(100vh - 140px);
+            padding-bottom: 80px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* === REELS (DIVERTISSEMENT) === */
+        .reels-container {
+            height: calc(100vh - 140px);
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scrollbar-width: none;
+        }
+
+        .reels-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .reel-item {
+            height: calc(100vh - 140px);
+            scroll-snap-align: start;
+            position: relative;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .reel-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .reel-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 2rem 1.5rem;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+        }
+
+        .reel-actions {
+            position: absolute;
+            right: 1rem;
+            bottom: 8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .reel-action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            background: transparent;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        .reel-action-btn span {
+            font-size: 0.75rem;
+        }
+
+        .reel-creator {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .reel-creator img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .reel-creator-info h4 {
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .reel-creator-info p {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .follow-btn {
+            margin-left: auto;
+            padding: 0.5rem 1.5rem;
+            background: var(--primary-color);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* === STORIES === */
+        .stories-container {
+            display: flex;
+            gap: 1rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .stories-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .story-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            min-width: 80px;
+        }
+
+        .story-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--card-color);
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .story-avatar.has-story {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 3px;
+        }
+
+        .story-avatar.has-story img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3px solid var(--surface-color);
+        }
+
+        .add-story .story-avatar {
+            background: var(--primary-color);
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        /* === CHAT LIST === */
+        .chat-list {
+            padding: 0.5rem 0;
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .chat-item:hover {
+            background: var(--surface-color);
+        }
+
+        .chat-item img {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .chat-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-info h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            font-weight: 600;
+        }
+
+        .chat-info p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .chat-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.5rem;
+        }
+
+        .time {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .unread-badge {
+            background: var(--primary-color);
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            min-width: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        /* === MESSAGES === */
+        .chat-header {
+            background: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .chat-header img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+        }
+
+        .chat-header-info {
+            flex: 1;
+        }
+
+        .chat-header-info h3 {
+            font-size: 1.125rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .chat-header-info p {
+            font-size: 0.875rem;
+            color: var(--primary-color);
+        }
+
+        .messages-container {
+            padding: 2rem 1.5rem;
+            min-height: calc(100vh - 180px);
+            background: var(--bg-color);
+        }
+
+        .message {
+            max-width: 75%;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.75rem;
+            border-radius: 12px;
+            position: relative;
+            animation: messageSlide 0.3s ease;
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.sent {
+            background: var(--message-sent);
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.received {
+            background: var(--message-received);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message p {
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            justify-content: flex-end;
+        }
+
+        .message-input-container {
+            position: sticky;
+            bottom: 0;
+            background: var(--surface-color);
+            border-top: 1px solid var(--border-color);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .message-input-container input {
+            flex: 1;
+            padding: 0.875rem 1rem;
+            background: var(--card-color);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .message-input-container input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        /* === PROFILE === */
+        .profile-container {
+            padding: 2rem 1.5rem;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .profile-avatar-wrapper {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 1rem;
+        }
+
+        .profile-avatar-wrapper img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--primary-color);
+        }
+
+        .profile-avatar-edit {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 40px;
+            height: 40px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            border: 3px solid var(--surface-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+        }
+
+        .profile-stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 1.5rem;
+            background: var(--surface-color);
+            border-radius: 16px;
+            margin-bottom: 2rem;
+        }
+
+        .profile-stat {
+            text-align: center;
+        }
+
+        .profile-stat h3 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .profile-stat p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .profile-actions button {
+            flex: 1;
+            padding: 0.875rem;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .profile-actions button:hover {
+            background: var(--card-color);
+            border-color: var(--primary-color);
+        }
+
+        .profile-section {
+            background: var(--surface-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .profile-section h3 {
+            font-size: 1.125rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .profile-field {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .profile-field:last-child {
+            border-bottom: none;
+        }
+
+        .profile-field i {
+            font-size: 1.25rem;
+            color: var(--primary-color);
+            width: 30px;
+        }
+
+        .profile-field-info {
+            flex: 1;
+        }
+
+        .profile-field-info label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .profile-field-info input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .profile-field-info input:focus {
+            outline: none;
+        }
+
+        /* === MVOLA TRANSFER === */
+        .mvola-container {
+            padding: 2rem 1.5rem;
+        }
+
+        .mvola-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .mvola-logo {
+            width: 80px;
+            height: 80px;
+            background: var(--mvola-color);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .mvola-balance {
+            background: var(--surface-color);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .mvola-balance h3 {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .mvola-balance .amount {
+            font-size: 2.5rem;
+            color: var(--mvola-color);
+            font-weight: bold;
+        }
+
+        .mvola-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .mvola-action-btn {
+            padding: 1.5rem;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .mvola-action-btn:hover {
+            background: var(--card-color);
+            border-color: var(--mvola-color);
+        }
+
+        .mvola-action-btn i {
+            font-size: 2rem;
+            color: var(--mvola-color);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .mvola-transaction-list {
+            background: var(--surface-color);
+            border-radius: 16px;
+            padding: 1rem;
+        }
+
+        .mvola-transaction-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .mvola-transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .mvola-transaction-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--card-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--mvola-color);
+        }
+
+        /* === CONTENT CREATION === */
+        .create-content-container {
+            padding: 2rem 1.5rem;
+        }
+
+        .create-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+        }
+
+        .create-tab {
+            padding: 0.875rem 1.5rem;
+            background: var(--surface-color);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .create-tab.active {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .create-preview {
+            background: var(--surface-color);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed var(--border-color);
+        }
+
+        .upload-area {
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .upload-area i {
+            font-size: 4rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        /* === YOUTUBE DOWNLOADER === */
+        .downloader-container {
+            padding: 2rem 1.5rem;
+        }
+
+        .download-input {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .download-input input {
+            flex: 1;
+            padding: 1rem;
+            background: var(--surface-color);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .download-btn {
+            padding: 1rem 2rem;
+            background: #FF0000;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            background: #CC0000;
+        }
+
+        .download-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .download-option {
+            padding: 1rem;
+            background: var(--surface-color);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .download-option:hover {
+            border-color: var(--primary-color);
+        }
+
+        .download-option.selected {
+            border-color: var(--primary-color);
+            background: var(--card-color);
+        }
+
+        /* === FAB === */
+        .fab {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4);
+            transition: all 0.3s ease;
+            z-index: 50;
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 24px rgba(37, 211, 102, 0.5);
+        }
+
+        /* === SETTINGS === */
+        .settings-header {
+            background: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .settings-content {
+            padding: 1.5rem;
+        }
+
+        .settings-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: var(--surface-color);
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .settings-profile:hover {
+            background: var(--card-color);
+        }
+
+        .settings-profile img {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+        }
+
+        .settings-section {
+            background: var(--surface-color);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .settings-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+
+        .settings-item:hover {
+            background: var(--card-color);
+        }
+
+        .settings-item i {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            width: 30px;
+            text-align: center;
+        }
+
+        .settings-item-info {
+            flex: 1;
+        }
+
+        .settings-item-info h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .settings-item-info p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 768px) {
+            .auth-container {
+                padding: 1rem;
+            }
+            
+            .message {
+                max-width: 85%;
+            }
+            
+            .fab {
+                bottom: 1.5rem;
+                right: 1.5rem;
+                width: 55px;
+                height: 55px;
+            }
+
+            .profile-stats {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .mvola-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* === SCROLLBAR === */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--surface-color);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-color);
+        }
+
+        /* === MODAL === */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--surface-color);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* === SUBSCRIPTION SYSTEM === */
+        .subscription-plans {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .subscription-card {
+            background: var(--surface-color);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .subscription-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-5px);
+        }
+
+        .subscription-card.premium {
+            border-color: var(--mvola-color);
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.1), transparent);
+        }
+
+        .subscription-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .subscription-card .price {
+            font-size: 2rem;
+            color: var(--primary-color);
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .subscription-card ul {
+            list-style: none;
+            margin: 1.5rem 0;
+            text-align: left;
+        }
+
+        .subscription-card ul li {
+            padding: 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .subscription-card ul li i {
+            color: var(--success-color);
+        }
+
+        .subscribe-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary-color);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .subscribe-btn:hover {
+            background: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- ÉCRAN DE CONNEXION -->
+    <div id="loginScreen" class="screen active">
+        <div class="auth-container">
+            <div class="auth-header">
+                <i class="fas fa-comments"></i>
+                <h1>AziGram</h1>
+                <p>Connectez-vous pour continuer</p>
+            </div>
+            
+            <div class="auth-form">
+                <div class="input-group">
+                    <i class="fas fa-phone"></i>
+                    <input type="tel" id="phoneInput" placeholder="Numéro de téléphone">
+                </div>
+                
+                <button class="btn-primary" onclick="requestVerificationCode()">
+                    <i class="fas fa-sign-in-alt"></i> Recevoir le code
+                </button>
+                
+                <div class="divider">
+                    <span>OU</span>
+                </div>
+                
+                <button class="btn-google" onclick="loginWithGoogle()">
+                    <i class="fab fa-google"></i> Continuer avec Google
+                </button>
+                
+                <p class="signup-link">
+                    Pas de compte ? <a href="#" onclick="showSignup()">S'inscrire</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÉCRAN DE VÉRIFICATION -->
+    <div id="verificationScreen" class="screen">
+        <div class="auth-container">
+            <div class="auth-header">
+                <i class="fas fa-shield-alt"></i>
+                <h1>Vérification</h1>
+                <p>Entrez le code envoyé à <span id="verifyPhone"></span></p>
+            </div>
+            
+            <div class="auth-form">
+                <div class="verification-code">
+                    <input type="text" maxlength="1" id="code1" oninput="moveToNext(this, 'code2')">
+                    <input type="text" maxlength="1" id="code2" oninput="moveToNext(this, 'code3')">
+                    <input type="text" maxlength="1" id="code3" oninput="moveToNext(this, 'code4')">
+                    <input type="text" maxlength="1" id="code4" oninput="moveToNext(this, 'code5')">
+                    <input type="text" maxlength="1" id="code5" oninput="moveToNext(this, 'code6')">
+                    <input type="text" maxlength="1" id="code6" oninput="verifyCode()">
+                </div>
+                
+                <button class="btn-primary" onclick="verifyCode()">
+                    <i class="fas fa-check"></i> Vérifier
+                </button>
+                
+                <p class="signup-link">
+                    Code non reçu ? <a href="#" onclick="resendCode()">Renvoyer</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÉCRAN D'INSCRIPTION -->
+    <div id="signupScreen" class="screen">
+        <div class="auth-container">
+            <div class="auth-header">
+                <i class="fas fa-user-plus"></i>
+                <h1>Créer un compte</h1>
+                <p>Rejoignez AziGram</p>
+            </div>
+            
+            <div class="auth-form">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="nameInput" placeholder="Nom complet">
+                </div>
+                
+                <div class="input-group">
+                    <i class="fas fa-phone"></i>
+                    <input type="tel" id="signupPhoneInput" placeholder="Numéro de téléphone">
+                </div>
+                
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="emailInput" placeholder="Email (optionnel)">
+                </div>
+                
+                <button class="btn-primary" onclick="signup()">
+                    <i class="fas fa-check"></i> S'inscrire
+                </button>
+                
+                <div class="divider">
+                    <span>OU</span>
+                </div>
+                
+                <button class="btn-google" onclick="signupWithGoogle()">
+                    <i class="fab fa-google"></i> S'inscrire avec Google
+                </button>
+                
+                <p class="signup-link">
+                    Déjà un compte ? <a href="#" onclick="showLogin()">Se connecter</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- APPLICATION PRINCIPALE -->
+    <div id="mainApp" class="screen">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h2>AziGram</h2>
+                <div class="header-icons">
+                    <button class="icon-btn" onclick="openCamera()">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                    <button class="icon-btn" onclick="openSearch()">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <button class="icon-btn" onclick="toggleMenu()">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab" onclick="switchTab('stories')">
+                    <i class="fas fa-circle"></i> Stories
+                </button>
+                <button class="tab active" onclick="switchTab('chats')">
+                    <i class="fas fa-comment"></i> Messages
+                </button>
+                <button class="tab" onclick="switchTab('reels')">
+                    <i class="fas fa-play"></i> Reels
+                </button>
+                <button class="tab" onclick="switchTab('calls')">
+                    <i class="fas fa-phone"></i> Appels
+                </button>
+                <button class="tab" onclick="switchTab('subscriptions')">
+                    <i class="fas fa-crown"></i> Abonnements
+                </button>
+            </div>
+        </header>
+
+        <!-- Menu dropdown -->
+        <div id="dropdownMenu" class="dropdown-menu">
+            <a href="#" onclick="openProfile()"><i class="fas fa-user"></i> Mon Profil</a>
+            <a href="#" onclick="openMvola()"><i class="fas fa-wallet"></i> Mvola</a>
+            <a href="#" onclick="openCreateContent()"><i class="fas fa-plus-square"></i> Créer du contenu</a>
+            <a href="#" onclick="openDownloader()"><i class="fab fa-youtube"></i> Téléchargeur</a>
+            <a href="#" onclick="openSettings()"><i class="fas fa-cog"></i> Paramètres</a>
+            <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+        </div>
+
+        <!-- Content Area -->
+        <main class="content-area">
+            <!-- Stories Tab -->
+            <div id="storiesTab" class="tab-content">
+                <div class="stories-container">
+                    <div class="story-item add-story" onclick="addStory()">
+                        <div class="story-avatar">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <span>Votre story</span>
+                    </div>
+                    <div class="story-item" onclick="viewStory('Mohamed')">
+                        <div class="story-avatar has-story">
+                            <img src="https://i.pravatar.cc/150?img=12" alt="Mohamed">
+                        </div>
+                        <span>MOHAMED</span>
+                    </div>
+                    <div class="story-item" onclick="viewStory('Sarah')">
+                        <div class="story-avatar has-story">
+                            <img src="https://i.pravatar.cc/150?img=47" alt="Sarah">
+                        </div>
+                        <span>Sarah</span>
+                    </div>
+                    <div class="story-item" onclick="viewStory('Ahmed')">
+                        <div class="story-avatar has-story">
+                            <img src="https://i.pravatar.cc/150?img=33" alt="Ahmed">
+                        </div>
+                        <span>Ahmed</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chats Tab -->
+            <div id="chatsTab" class="tab-content active">
+                <div class="chat-list">
+                    <div class="chat-item" onclick="openChat('Bosto Samir', 'https://i.pravatar.cc/150?img=1')">
+                        <img src="https://i.pravatar.cc/150?img=1" alt="Bosto">
+                        <div class="chat-info">
+                            <h4> Samir</h4>
+                            <p><i class="fas fa-check-double" style="color: #53bdeb;"></i> Salut! Comment ça va?</p>
+                        </div>
+                        <div class="chat-meta">
+                            <span class="time">14:23</span>
+                            <span class="unread-badge">3</span>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-item" onclick="openChat('Said Ahmed', 'https://i.pravatar.cc/150?img=13')">
+                        <img src="https://i.pravatar.cc/150?img=13" alt="Said">
+                        <div class="chat-info">
+                            <h4>Said Ahmed</h4>
+                            <p><i class="fas fa-microphone"></i> Message vocal</p>
+                        </div>
+                        <div class="chat-meta">
+                            <span class="time">13:45</span>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-item" onclick="openChat('Claire Dubois', 'https://i.pravatar.cc/150?img=45')">
+                        <img src="https://i.pravatar.cc/150?img=45" alt="Claire">
+                        <div class="chat-info">
+                            <h4>Claire Dubois</h4>
+                            <p><i class="fas fa-video"></i> Note vidéo</p>
+                        </div>
+                        <div class="chat-meta">
+                            <span class="time">12:30</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reels Tab -->
+            <div id="reelsTab" class="tab-content">
+                <div class="reels-container" id="reelsContainer">
+                    <!-- Reels will be dynamically loaded -->
+                </div>
+            </div>
+
+            <!-- Calls Tab -->
+            <div id="callsTab" class="tab-content">
+                <div class="call-list">
+                    <div class="chat-item">
+                        <img src="https://i.pravatar.cc/150?img=1" alt="Alice">
+                        <div class="chat-info">
+                            <h4>mzee Dupont</h4>
+                            <p><i class="fas fa-arrow-down" style="color: var(--primary-color);"></i> Appel entrant</p>
+                        </div>
+                        <div class="chat-meta">
+                            <span class="time">14:23</span>
+                            <button class="icon-btn" onclick="makeCall('Alice')">
+                                <i class="fas fa-phone"></i>
+                            </button>
+                            <button class="icon-btn" onclick="makeVideoCall('Alice')">
+                                <i class="fas fa-video"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subscriptions Tab -->
+            <div id="subscriptionsTab" class="tab-content">
+                <div style="padding: 2rem 1.5rem;">
+                    <h2 style="text-align: center; margin-bottom: 2rem;">Choisissez votre plan</h2>
+                    <div class="subscription-plans">
+                        <div class="subscription-card" onclick="subscribe('free')">
+                            <h3>Gratuit</h3>
+                            <div class="price">0 KMF</div>
+                            <ul>
+                                <li><i class="fas fa-check"></i> Messages illimités</li>
+                                <li><i class="fas fa-check"></i> Appels audio</li>
+                                <li><i class="fas fa-check"></i> Stories 12h</li>
+                                <li><i class="fas fa-times" style="color: var(--error-color);"></i> Reels limités</li>
+                            </ul>
+                            <button class="subscribe-btn">Continuer gratuit</button>
+                        </div>
+
+                        <div class="subscription-card premium" onclick="subscribe('premium')">
+                            <h3>Premium</h3>
+                            <div class="price">5000 KMF<span style="font-size: 1rem;">/mois</span></div>
+                            <ul>
+                                <li><i class="fas fa-check"></i> Tout du gratuit</li>
+                                <li><i class="fas fa-check"></i> Reels illimités</li>
+                                <li><i class="fas fa-check"></i> Téléchargeur YouTube</li>
+                                <li><i class="fas fa-check"></i> Sans publicité</li>
+                                <li><i class="fas fa-check"></i> Badge vérifié</li>
+                            </ul>
+                            <button class="subscribe-btn" style="background: var(--mvola-color);">S'abonner</button>
+                        </div>
+
+                        <div class="subscription-card" onclick="subscribe('creator')">
+                            <h3>Créateur</h3>
+                            <div class="price">10000 KMF<span style="font-size: 1rem;">/mois</span></div>
+                            <ul>
+                                <li><i class="fas fa-check"></i> Tout du Premium</li>
+                                <li><i class="fas fa-check"></i> Monétisation</li>
+                                <li><i class="fas fa-check"></i> Analytics avancés</li>
+                                <li><i class="fas fa-check"></i> Support prioritaire</li>
+                            </ul>
+                            <button class="subscribe-btn">Devenir créateur</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Floating Action Button -->
+        <button class="fab" onclick="openCreateMenu()">
+            <i class="fas fa-plus"></i>
+        </button>
+    </div>
+
+    <!-- ÉCRAN DE CHAT -->
+    <div id="chatScreen" class="screen">
+        <header class="chat-header">
+            <button class="icon-btn" onclick="closeChat()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <img id="chatAvatar" src="" alt="" onclick="viewUserProfile()">
+            <div class="chat-header-info" onclick="viewUserProfile()">
+                <h3 id="chatName"></h3>
+                <p id="chatStatus">En ligne</p>
+            </div>
+            <div class="chat-header-actions">
+                <button class="icon-btn" onclick="makeVideoCall()">
+                    <i class="fas fa-video"></i>
+                </button>
+                <button class="icon-btn" onclick="makeCall()">
+                    <i class="fas fa-phone"></i>
+                </button>
+                <button class="icon-btn" onclick="sendMoney()">
+                    <i class="fas fa-wallet"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="messages-container" id="messagesContainer">
+            <div class="message received">
+                <p>Salut! Comment vas-tu?</p>
+                <span class="message-time">14:20</span>
+            </div>
+            <div class="message sent">
+                <p>Très bien merci! Et toi?</p>
+                <span class="message-time">14:21 <i class="fas fa-check-double"></i></span>
+            </div>
+        </div>
+
+        <div class="message-input-container">
+            <button class="icon-btn" onclick="toggleAttachMenu()">
+                <i class="fas fa-plus"></i>
+            </button>
+            <input type="text" id="messageInput" placeholder="Message" onkeypress="handleKeyPress(event)">
+            <button class="icon-btn" onclick="toggleEmojiPicker()">
+                <i class="fas fa-smile"></i>
+            </button>
+            <button class="icon-btn" onclick="sendMessage()" style="background: var(--primary-color); color: white;">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ÉCRAN DE PROFIL -->
+    <div id="profileScreen" class="screen">
+        <header class="settings-header">
+            <button class="icon-btn" onclick="closeProfile()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h2>Mon Profil</h2>
+            <button class="icon-btn" onclick="editProfile()">
+                <i class="fas fa-edit"></i>
+            </button>
+        </header>
+
+        <div class="profile-container">
+            <div class="profile-header">
+                <div class="profile-avatar-wrapper">
+                    <img id="profileAvatar" src="https://i.pravatar.cc/150?img=68" alt="Profil">
+                    <div class="profile-avatar-edit" onclick="changeAvatar()">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                </div>
+                <h2 id="profileName">Utilisateur</h2>
+                <p style="color: var(--text-secondary);">@utilisateur_azigram</p>
+            </div>
+
+            <div class="profile-stats">
+                <div class="profile-stat">
+                    <h3>1,6M</h3>
+                    <p>Abonnés</p>
+                </div>
+                <div class="profile-stat">
+                    <h3>189</h3>
+                    <p>Abonnements</p>
+                </div>
+                <div class="profile-stat">
+                    <h3>152</h3>
+                    <p>Publications</p>
+                </div>
+            </div>
+
+            <div class="profile-actions">
+                <button onclick="openEditProfile()">
+                    <i class="fas fa-edit"></i> Modifier
+                </button>
+                <button onclick="shareProfile()">
+                    <i class="fas fa-share"></i> Partager
+                </button>
+            </div>
+
+            <div class="profile-section">
+                <h3>Informations</h3>
+                <div class="profile-field">
+                    <i class="fas fa-user"></i>
+                    <div class="profile-field-info">
+                        <label>Nom complet</label>
+                        <input type="text" id="profileFullName" value="Utilisateur AZIGRAM" readonly>
+                    </div>
+                </div>
+                <div class="profile-field">
+                    <i class="fas fa-phone"></i>
+                    <div class="profile-field-info">
+                        <label>Téléphone</label>
+                        <input type="tel" id="profilePhone" value="+269 XX XX XX XX" readonly>
+                    </div>
+                </div>
+                <div class="profile-field">
+                    <i class="fas fa-envelope"></i>
+                    <div class="profile-field-info">
+                        <label>Email</label>
+                        <input type="email" id="profileEmail" value="user@azigram.com" readonly>
+                    </div>
+                </div>
+                <div class="profile-field">
+                    <i class="fas fa-info-circle"></i>
+                    <div class="profile-field-info">
+                        <label>Bio</label>
+                        <input type="text" id="profileBio" value="Passionné par les nouvelles technologies" readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÉCRAN MVOLA -->
+    <div id="mvolaScreen" class="screen">
+        <header class="settings-header">
+            <button class="icon-btn" onclick="closeMvola()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h2>Mvola </h2>
+        </header>
+
+        <div class="mvola-container">
+            <div class="mvola-header">
+                <div class="mvola-logo">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <h2>Votre Portefeuille</h2>
+            </div>
+
+            <div class="mvola-balance">
+                <h3>Solde disponible</h3>
+                <div class="amount">15,000 KMF</div>
+            </div>
+
+            <div class="mvola-actions">
+                <div class="mvola-action-btn" onclick="openSendMoney()">
+                    <i class="fas fa-paper-plane"></i>
+                    <h4>Envoyer</h4>
+                </div>
+                <div class="mvola-action-btn" onclick="openRequestMoney()">
+                    <i class="fas fa-hand-holding-usd"></i>
+                    <h4>Demander</h4>
+                </div>
+                <div class="mvola-action-btn" onclick="openAddMoney()">
+                    <i class="fas fa-plus-circle"></i>
+                    <h4>Recharger</h4>
+                </div>
+                <div class="mvola-action-btn" onclick="openWithdraw()">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <h4>Retirer</h4>
+                </div>
+            </div>
+
+            <h3 style="margin: 2rem 0 1rem;">Transactions récentes</h3>
+            <div class="mvola-transaction-list">
+                <div class="mvola-transaction-item">
+                    <div class="mvola-transaction-icon">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <h4>Envoyé à Said Ahmed</h4>
+                        <p style="font-size: 0.875rem; color: var(--text-secondary);">Aujourd'hui, 14:30</p>
+                    </div>
+                    <div style="color: var(--error-color); font-weight: bold;">-2,500 KMF</div>
+                </div>
+                <div class="mvola-transaction-item">
+                    <div class="mvola-transaction-icon">
+                        <i class="fas fa-arrow-down"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <h4>Reçu de Bosto Samir</h4>
+                        <p style="font-size: 0.875rem; color: var(--text-secondary);">Hier, 09:15</p>
+                    </div>
+                    <div style="color: var(--success-color); font-weight: bold;">+5,000 KMF</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÉCRAN CRÉATION DE CONTENU -->
+    <div id="createContentScreen" class="screen">
+        <header class="settings-header">
+            <button class="icon-btn" onclick="closeCreateContent()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h2>Créer du contenu</h2>
+            <button class="icon-btn" onclick="publishContent()">
+                <i class="fas fa-check"></i>
+            </button>
+        </header>
+
+        <div class="create-content-container">
+            <div class="create-tabs">
+                <div class="create-tab active" onclick="selectContentType('reel')">
+                    <i class="fas fa-play"></i> Reel
+                </div>
+                <div class="create-tab" onclick="selectContentType('post')">
+                    <i class="fas fa-image"></i> Post
+                </div>
+                <div class="create-tab" onclick="selectContentType('story')">
+                    <i class="fas fa-circle"></i> Story
+                </div>
+            </div>
+
+            <div class="create-preview">
+                <div class="upload-area" onclick="selectMedia()">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Ajouter une photo ou vidéo</h3>
+                    <p style="color: var(--text-secondary); margin-top: 0.5rem;">Cliquez pour sélectionner</p>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <i class="fas fa-pencil-alt"></i>
+                <input type="text" placeholder="Ajouter une description...">
+            </div>
+
+            <div class="input-group">
+                <i class="fas fa-hashtag"></i>
+                <input type="text" placeholder="Ajouter des hashtags">
+            </div>
+        </div>
+    </div>
+
+    <!-- ÉCRAN TÉLÉCHARGEUR YOUTUBE -->
+    <div id="downloaderScreen" class="screen">
+        <header class="settings-header">
+            <button class="icon-btn" onclick="closeDownloader()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h2>Téléchargeur YouTube</h2>
+        </header>
+
+        <div class="downloader-container">
+            <div class="download-input">
+                <input type="text" id="youtubeUrl" placeholder="Collez le lien YouTube ici...">
+                <button class="download-btn" onclick="fetchYoutubeVideo()">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+
+            <div id="videoPreview" style="display: none; background: var(--surface-color); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem;">
+                <img id="videoThumbnail" style="width: 100%; border-radius: 12px; margin-bottom: 1rem;">
+                <h3 id="videoTitle" style="margin-bottom: 0.5rem;">Titre de la vidéo</h3>
+                <p id="videoChannel" style="color: var(--text-secondary); margin-bottom: 1rem;">Nom de la chaîne</p>
+                
+                <h4 style="margin-bottom: 1rem;">Format de téléchargement :</h4>
+                <div class="download-options">
+                    <div class="download-option" onclick="selectDownloadFormat('video-1080p')">
+                        <i class="fas fa-video" style="color: var(--primary-color); font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                        <h4>Vidéo HD</h4>
+                        <p style="font-size: 0.875rem; color: var(--text-secondary);">1080p MP4</p>
+                    </div>
+                    <div class="download-option" onclick="selectDownloadFormat('video-720p')">
+                        <i class="fas fa-video" style="color: var(--primary-color); font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                        <h4>Vidéo</h4>
+                        <p style="font-size: 0.875rem; color: var(--text-secondary);">720p MP4</p>
+                    </div>
+                    <div class="download-option" onclick="selectDownloadFormat('audio')">
+                        <i class="fas fa-music" style="color: var(--primary-color); font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                        <h4>Audio</h4>
+                        <p style="font-size: 0.875rem; color: var(--text-secondary);">MP3</p>
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="startDownload()" style="margin-top: 1rem;">
+                    <i class="fas fa-download"></i> Télécharger
+                </button>
+            </div>
+
+            <div style="background: var(--surface-color); border-radius: 16px; padding: 1.5rem;">
+                <h3 style="margin-bottom: 1rem;">Comment utiliser :</h3>
+                <ol style="margin-left: 1.5rem; line-height: 2;">
+                    <li>Copiez le lien de la vidéo YouTube</li>
+                    <li>Collez-le dans le champ ci-dessus</li>
+                    <li>Choisissez le format de téléchargement</li>
+                    <li>Cliquez sur télécharger</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÉCRAN PARAMÈTRES -->
+    <div id="settingsScreen" class="screen">
+        <header class="settings-header">
+            <button class="icon-btn" onclick="closeSettings()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h2>Paramètres</h2>
+        </header>
+
+        <div class="settings-content">
+            <div class="settings-profile" onclick="openProfile()">
+                <img src="https://i.pravatar.cc/150?img=68" alt="Profil">
+                <div style="flex: 1;">
+                    <h3>Utilisateur</h3>
+                    <p style="color: var(--primary-color);">En ligne</p>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-item" onclick="openAccountSettings()">
+                    <i class="fas fa-key"></i>
+                    <div class="settings-item-info">
+                        <h4>Compte</h4>
+                        <p>Confidentialité, sécurité</p>
+                    </div>
+                </div>
+                <div class="settings-item" onclick="openChatSettings()">
+                    <i class="fas fa-comment"></i>
+                    <div class="settings-item-info">
+                        <h4>Discussions</h4>
+                        <p>Thème, fonds d'écran</p>
+                    </div>
+                </div>
+                <div class="settings-item" onclick="openNotificationSettings()">
+                    <i class="fas fa-bell"></i>
+                    <div class="settings-item-info">
+                        <h4>Notifications</h4>
+                        <p>Sons, vibrations</p>
+                    </div>
+                </div>
+                <div class="settings-item" onclick="openStorageSettings()">
+                    <i class="fas fa-database"></i>
+                    <div class="settings-item-info">
+                        <h4>Stockage</h4>
+                        <p>Gérer l'espace</p>
+                    </div>
+                </div>
+                <div class="settings-item" onclick="openPrivacySettings()">
+                    <i class="fas fa-shield-alt"></i>
+                    <div class="settings-item-info">
+                        <h4>Confidentialité</h4>
+                        <p>Qui peut voir vos infos</p>
+                    </div>
+                </div>
+                <div class="settings-item" onclick="openLanguageSettings()">
+                    <i class="fas fa-language"></i>
+                    <div class="settings-item-info">
+                        <h4>Langue</h4>
+                        <p>Français</p>
+                    </div>
+                </div>
+                <div class="settings-item" onclick="openHelp()">
+                    <i class="fas fa-question-circle"></i>
+                    <div class="settings-item-info">
+                        <h4>Aide</h4>
+                        <p>Centre d'aide, contact</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PROFIL UTILISATEUR -->
+    <div id="userProfileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Profil</h2>
+                <button class="modal-close" onclick="closeUserProfile()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <img id="modalUserAvatar" src="" style="width: 100px; height: 100px; border-radius: 50%; margin-bottom: 1rem;">
+                <h3 id="modalUserName">Nom d'utilisateur</h3>
+                <p id="modalUserStatus" style="color: var(--text-secondary);">En ligne</p>
+            </div>
+
+            <div class="profile-stats" style="margin-bottom: 2rem;">
+                <div class="profile-stat">
+                    <h3>156</h3>
+                    <p>Publications</p>
+                </div>
+                <div class="profile-stat">
+                    <h3>1.2K</h3>
+                    <p>Abonnés</p>
+                </div>
+                <div class="profile-stat">
+                    <h3>890</h3>
+                    <p>Abonnements</p>
+                </div>
+            </div>
+
+            <div style="background: var(--card-color); padding: 1rem; border-radius: 12px; margin-bottom: 1rem;">
+                <p style="font-size: 0.875rem;"><i class="fas fa-info-circle"></i> Bio</p>
+                <p style="margin-top: 0.5rem;">Passionné par la tech et les voyages 🌍</p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <button class="btn-primary" onclick="sendMessageToUser()">
+                    <i class="fas fa-comment"></i> Message
+                </button>
+                <button class="btn-primary" style="background: var(--mvola-color);" onclick="sendMoneyToUser()">
+                    <i class="fas fa-wallet"></i> Envoyer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ENVOI MVOLA -->
+    <div id="sendMoneyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Envoyer de l'argent</h2>
+                <button class="modal-close" onclick="closeSendMoneyModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="input-group">
+                <i class="fas fa-user"></i>
+                <input type="text" id="sendToUser" placeholder="Nom du destinataire" readonly>
+            </div>
+
+            <div class="input-group">
+                <i class="fas fa-money-bill-wave"></i>
+                <input type="number" id="sendAmount" placeholder="Montant (KMF)">
+            </div>
+
+            <div class="input-group">
+                <i class="fas fa-comment"></i>
+                <input type="text" id="sendNote" placeholder="Note (optionnel)">
+            </div>
+
+            <button class="btn-primary" style="background: var(--mvola-color);" onclick="confirmSendMoney()">
+                <i class="fas fa-paper-plane"></i> Envoyer
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ===== ÉTAT GLOBAL =====
+        let currentUser = null;
+        let currentChat = null;
+        let verificationCode = '';
+        let selectedDownloadFormat = null;
+        let currentContentType = 'reel';
+
+        // ===== AUTHENTIFICATION =====
+        function requestVerificationCode() {
+            const phone = document.getElementById('phoneInput').value;
+            if (phone.trim() === '') {
+                alert('Veuillez entrer votre numéro de téléphone');
+                return;
+            }
+            
+            // Générer un code aléatoire
+            verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+            console.log('Code de vérification:', verificationCode);
+            
+            document.getElementById('verifyPhone').textContent = phone;
+            showScreen('verificationScreen');
+            
+            alert(`Code envoyé au ${phone}\nCode de test: ${verificationCode}`);
+        }
+
+        function moveToNext(current, nextFieldId) {
+            if (current.value.length === current.maxLength) {
+                if (nextFieldId) {
+                    document.getElementById(nextFieldId).focus();
+                }
+            }
+        }
+
+        function verifyCode() {
+            const code = document.getElementById('code1').value +
+                        document.getElementById('code2').value +
+                        document.getElementById('code3').value +
+                        document.getElementById('code4').value +
+                        document.getElementById('code5').value +
+                        document.getElementById('code6').value;
+            
+            if (code === verificationCode) {
+                currentUser = {
+                    name: 'Utilisateur',
+                    phone: document.getElementById('phoneInput').value,
+                    avatar: 'https://i.pravatar.cc/150?img=68'
+                };
+                showScreen('mainApp');
+                loadReels();
+            } else {
+                alert('Code incorrect. Veuillez réessayer.');
+            }
+        }
+
+        function resendCode() {
+            verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+            console.log('Nouveau code:', verificationCode);
+            alert(`Nouveau code envoyé!\nCode de test: ${verificationCode}`);
+        }
+
+        function loginWithGoogle() {
+            currentUser = {
+                name: 'Utilisateur Google',
+                email: 'user@gmail.com',
+                avatar: 'https://i.pravatar.cc/150?img=68'
+            };
+            showScreen('mainApp');
+            loadReels();
+        }
+
+        function signup() {
+            const name = document.getElementById('nameInput').value;
+            const phone = document.getElementById('signupPhoneInput').value;
+            const email = document.getElementById('emailInput').value;
+            
+            if (name.trim() === '' || phone.trim() === '') {
+                alert('Veuillez remplir tous les champs obligatoires');
+                return;
+            }
+            
+            verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+            console.log('Code de vérification:', verificationCode);
+            
+            document.getElementById('verifyPhone').textContent = phone;
+            showScreen('verificationScreen');
+            
+            alert(`Code envoyé au ${phone}\nCode de test: ${verificationCode}`);
+        }
+
+        function signupWithGoogle() {
+            loginWithGoogle();
+        }
+
+        function showLogin() {
+            showScreen('loginScreen');
+        }
+
+        function showSignup() {
+            showScreen('signupScreen');
+        }
+
+        function logout() {
+            if (confirm('Voulez-vous vraiment vous déconnecter ?')) {
+                currentUser = null;
+                currentChat = null;
+                showScreen('loginScreen');
+                closeMenu();
+            }
+        }
+
+        // ===== GESTION DES ÉCRANS =====
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // ===== MENU =====
+        function toggleMenu() {
+            const menu = document.getElementById('dropdownMenu');
+            menu.classList.toggle('active');
+        }
+
+        function closeMenu() {
+            document.getElementById('dropdownMenu').classList.remove('active');
+        }
+
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('dropdownMenu');
+            const menuBtn = event.target.closest('.icon-btn');
+            
+            if (!menu.contains(event.target) && (!menuBtn || !menuBtn.onclick || menuBtn.onclick.toString().indexOf('toggleMenu') === -1)) {
+                closeMenu();
+            }
+        });
+
+        // ===== ONGLETS =====
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            const tabContents = {
+                'stories': 'storiesTab',
+                'chats': 'chatsTab',
+                'reels': 'reelsTab',
+                'calls': 'callsTab',
+                'subscriptions': 'subscriptionsTab'
+            };
+            
+            document.getElementById(tabContents[tabName]).classList.add('active');
+        }
+
+        // ===== REELS =====
+        function loadReels() {
+            const reelsContainer = document.getElementById('reelsContainer');
+            const reelsData = [
+                { creator: 'Ahmed Said', avatar: 'https://i.pravatar.cc/150?img=12', description: 'Découvrez les plages des Comores 🏖️', likes: '1.2K', comments: '89' },
+                { creator: 'Sarah Mohamed', avatar: 'https://i.pravatar.cc/150?img=47', description: 'Recette traditionnelle comorienne 🍛', likes: '856', comments: '45' },
+                { creator: 'Ali Hassan', avatar: 'https://i.pravatar.cc/150?img=33', description: 'Coucher de soleil à Moroni 🌅', likes: '2.1K', comments: '156' }
+            ];
+
+            reelsData.forEach((reel, index) => {
+                const reelElement = document.createElement('div');
+                reelElement.className = 'reel-item';
+                reelElement.innerHTML = `
+                    <div style="width: 100%; height: 100%; background: linear-gradient(45deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-play" style="font-size: 4rem; color: white; opacity: 0.8;"></i>
+                    </div>
+                    <div class="reel-overlay">
+                        <div class="reel-creator">
+                            <img src="${reel.avatar}" alt="${reel.creator}">
+                            <div class="reel-creator-info">
+                                <h4>${reel.creator}</h4>
+                                <p>${reel.description}</p>
+                            </div>
+                            <button class="follow-btn">Suivre</button>
+                        </div>
+                    </div>
+                    <div class="reel-actions">
+                        <button class="reel-action-btn">
+                            <i class="fas fa-heart"></i>
+                            <span>${reel.likes}</span>
+                        </button>
+                        <button class="reel-action-btn">
+                            <i class="fas fa-comment"></i>
+                            <span>${reel.comments}</span>
+                        </button>
+                        <button class="reel-action-btn">
+                            <i class="fas fa-share"></i>
+                            <span>Partager</span>
+                        </button>
+                    </div>
+                `;
+                reelsContainer.appendChild(reelElement);
+            });
+        }
+
+        // ===== STORIES =====
+        function addStory() {
+            alert('Fonctionnalité : Ajouter une story\n\nChoisissez une photo ou vidéo pour votre story');
+        }
+
+        function viewStory(name) {
+            alert(`Affichage de la story de ${name}`);
+        }
+
+        // ===== CHAT =====
+        function openChat(name, avatar) {
+            currentChat = { name, avatar };
+            document.getElementById('chatName').textContent = name;
+            document.getElementById('chatAvatar').src = avatar;
+            showScreen('chatScreen');
+        }
+
+        function closeChat() {
+            showScreen('mainApp');
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (message === '') return;
+            
+            const messagesContainer = document.getElementById('messagesContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message sent';
+            
+            const now = new Date();
+            const time = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            
+            messageDiv.innerHTML = `
+                <p>${message}</p>
+                <span class="message-time">${time} <i class="fas fa-check"></i></span>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            input.value = '';
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function toggleAttachMenu() {
+            alert('Menu des pièces jointes\n\nPhoto, Vidéo, Document, Audio');
+        }
+
+        function toggleEmojiPicker() {
+            alert('Sélecteur d\'emojis');
+        }
+
+        // ===== PROFIL =====
+        function openProfile() {
+            showScreen('profileScreen');
+            closeMenu();
+        }
+
+        function closeProfile() {
+            showScreen('mainApp');
+        }
+
+        function editProfile() {
+            const fields = ['profileFullName', 'profilePhone', 'profileEmail', 'profileBio'];
+            fields.forEach(id => {
+                const input = document.getElementById(id);
+                input.readOnly = false;
+                input.style.background = 'var(--card-color)';
+                input.style.padding = '0.5rem';
+                input.style.borderRadius = '8px';
+            });
+            alert('Mode édition activé. Modifiez vos informations.');
+        }
+
+        function openEditProfile() {
+            editProfile();
+        }
+
+        function changeAvatar() {
+            alert('Fonctionnalité : Changer d\'avatar\n\nSélectionnez une nouvelle photo');
+        }
+
+        function shareProfile() {
+            alert('Fonctionnalité : Partager le profil\n\nLien de profil copié!');
+        }
+
+        function viewUserProfile() {
+            if (currentChat) {
+                document.getElementById('modalUserName').textContent = currentChat.name;
+                document.getElementById('modalUserAvatar').src = currentChat.avatar;
+                document.getElementById('userProfileModal').classList.add('active');
+            }
+        }
+
+        function closeUserProfile() {
+            document.getElementById('userProfileModal').classList.remove('active');
+        }
+
+        function sendMessageToUser() {
+            closeUserProfile();
+        }
+
+        function sendMoneyToUser() {
+            closeUserProfile();
+            if (currentChat) {
+                document.getElementById('sendToUser').value = currentChat.name;
+                document.getElementById('sendMoneyModal').classList.add('active');
+            }
+        }
+
+        // ===== MVOLA =====
+        function openMvola() {
+            showScreen('mvolaScreen');
+            closeMenu();
+        }
+
+        function closeMvola() {
+            showScreen('mainApp');
+        }
+
+        function openSendMoney() {
+            const recipient = prompt('Nom du destinataire :');
+            if (recipient) {
+                document.getElementById('sendToUser').value = recipient;
+                document.getElementById('sendMoneyModal').classList.add('active');
+            }
+        }
+
+        function sendMoney() {
+            if (currentChat) {
+                document.getElementById('sendToUser').value = currentChat.name;
+                document.getElementById('sendMoneyModal').classList.add('active');
+            }
+        }
+
+        function closeSendMoneyModal() {
+            document.getElementById('sendMoneyModal').classList.remove('active');
+        }
+
+        function confirmSendMoney() {
+            const amount = document.getElementById('sendAmount').value;
+            const recipient = document.getElementById('sendToUser').value;
+            
+            if (!amount || amount <= 0) {
+                alert('Veuillez entrer un montant valide');
+                return;
+            }
+            
+            alert(`Transfert de ${amount} KMF à ${recipient}\n\nTransaction effectuée avec succès!`);
+            closeSendMoneyModal();
+        }
+
+        function openRequestMoney() {
+            alert('Fonctionnalité : Demander de l\'argent');
+        }
+
+        function openAddMoney() {
+            alert('Fonctionnalité : Recharger le compte\n\nMvola, carte bancaire, etc.');
+        }
+
+        function openWithdraw() {
+            alert('Fonctionnalité : Retirer de l\'argent');
+        }
+
+        // ===== CRÉATION DE CONTENU =====
+        function openCreateContent() {
+            showScreen('createContentScreen');
+            closeMenu();
+        }
+
+        function closeCreateContent() {
+            showScreen('mainApp');
+        }
+
+        function openCreateMenu() {
+            const options = ['Créer un Reel', 'Créer un Post', 'Ajouter une Story'];
+            const choice = prompt(`Que voulez-vous créer ?\n\n1. ${options[0]}\n2. ${options[1]}\n3. ${options[2]}`);
+            
+            if (choice === '1' || choice === '2' || choice === '3') {
+                openCreateContent();
+            }
+        }
+
+        function selectContentType(type) {
+            currentContentType = type;
+            document.querySelectorAll('.create-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function selectMedia() {
+            alert('Fonctionnalité : Sélectionner un média\n\nPhoto ou Vidéo');
+        }
+
+        function publishContent() {
+            alert(`Contenu publié avec succès!\n\nType: ${currentContentType}`);
+            closeCreateContent();
+        }
+
+        // ===== TÉLÉCHARGEUR YOUTUBE =====
+        function openDownloader() {
+            showScreen('downloaderScreen');
+            closeMenu();
+        }
+
+        function closeDownloader() {
+            showScreen('mainApp');
+        }
+
+        function fetchYoutubeVideo() {
+            const url = document.getElementById('youtubeUrl').value;
+            
+            if (!url.includes('youtube.com') && !url.includes('youtu.be')) {
+                alert('Veuillez entrer un lien YouTube valide');
+                return;
+            }
+            
+            // Simulation de récupération de vidéo
+            document.getElementById('videoPreview').style.display = 'block';
+            document.getElementById('videoThumbnail').src = 'https://via.placeholder.com/400x225/667eea/white?text=Video+Preview';
+            document.getElementById('videoTitle').textContent = 'Titre de la vidéo YouTube';
+            document.getElementById('videoChannel').textContent = 'Nom de la chaîne';
+        }
+
+        function selectDownloadFormat(format) {
+            selectedDownloadFormat = format;
+            document.querySelectorAll('.download-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            event.target.closest('.download-option').classList.add('selected');
+        }
+
+        function startDownload() {
+            if (!selectedDownloadFormat) {
+                alert('Veuillez sélectionner un format de téléchargement');
+                return;
+            }
+            
+            alert(`Téléchargement démarré!\n\nFormat: ${selectedDownloadFormat}\n\nLe fichier sera disponible dans vos téléchargements.`);
+        }
+
+        // ===== ABONNEMENTS =====
+        function subscribe(plan) {
+            if (plan === 'free') {
+                alert('Vous utilisez déjà le plan gratuit!');
+                return;
+            }
+            
+            const plans = {
+                'premium': '2000 KMF/mois',
+                'creator': '5000 KMF/mois'
+            };
+            
+            if (confirm(`Vous allez vous abonner au plan ${plan}\n\nPrix: ${plans[plan]}\n\nContinuer?`)) {
+                alert('Abonnement activé avec succès!\n\nPaiement via Mvola');
+            }
+        }
+
+        // ===== APPELS =====
+        function makeCall(name) {
+            const callName = name || currentChat?.name;
+            alert(`Appel vocal vers ${callName}`);
+        }
+
+        function makeVideoCall(name) {
+            const callName = name || currentChat?.name;
+            alert(`Appel vidéo vers ${callName}`);
+        }
+
+        // ===== AUTRES FONCTIONNALITÉS =====
+        function openCamera() {
+            alert('Fonctionnalité : Appareil photo');
+        }
+
+        function openSearch() {
+            const search = prompt('Rechercher :');
+            if (search && search.trim() !== '') {
+                alert(`Recherche de "${search}"...`);
+            }
+        }
+
+        // ===== PARAMÈTRES =====
+        function openSettings() {
+            showScreen('settingsScreen');
+            closeMenu();
+        }
+
+        function closeSettings() {
+            showScreen('mainApp');
+        }
+
+        function openAccountSettings() {
+            alert('Paramètres du compte\n\n• Confidentialité\n• Sécurité\n• Compte');
+        }
+
+        function openChatSettings() {
+            alert('Paramètres des discussions\n\n• Thème\n• Fond d\'écran');
+        }
+
+        function openNotificationSettings() {
+            alert('Paramètres de notifications\n\n• Sons\n• Vibrations\n• Pop-up');
+        }
+
+        function openStorageSettings() {
+            alert('Gestion du stockage\n\n• Stockage utilisé : 1.2 GB');
+        }
+
+        function openPrivacySettings() {
+            alert('Paramètres de confidentialité\n\n• Qui peut voir votre profil\n• Qui peut vous contacter');
+        }
+
+        function openLanguageSettings() {
+            alert('Paramètres de langue\n\nLangue actuelle: Français');
+        }
+
+        function openHelp() {
+            alert('Centre d\'aide\n\n• FAQ\n• Nous contacter\n• Conditions d\'utilisation');
+        }
+
+        // ===== INITIALISATION =====
+        window.addEventListener('load', () => {
+            showScreen('loginScreen');
+            console.log('AZIGRAM chargé avec succès!');
+        });
+    </script>
+</body>
+</html>
